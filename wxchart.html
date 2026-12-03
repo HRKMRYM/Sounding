@@ -45,6 +45,7 @@ svg{display:block;flex:none}
 .btn.icon{padding:9px 10px}
 .btn.icon svg{stroke:var(--amber)}
 #refresh svg,#official svg{stroke:var(--blue)}
+#pdf svg{stroke:var(--green)} #pdf{border-color:#27604a}
 #refresh.spin svg{animation:rot 1s linear infinite}
 .btn.accent{background:var(--violet);border-color:#6366f1;font-weight:600}
 .btn.accent svg{stroke:#fff}
@@ -147,6 +148,7 @@ body.full #top,body.full #tabsRow,body.full #status{display:none}
     <div id="clk"></div>
     <div class="sp"></div>
     <button class="btn" id="refresh"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-15.5 6.2M3 12A9 9 0 0 1 18.5 5.8"/><path d="M18.5 2v4h-4M5.5 22v-4h4"/></svg><span>最新に更新</span></button>
+    <a class="btn" id="pdf" target="_blank" rel="noopener noreferrer" title="気象庁の元図(ベクターPDF)を開く"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 14h6M9 17h4"/></svg><span>高画質PDF</span></a>
     <a class="btn" id="official" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span>公式を開く</span></a>
     <button class="btn icon" id="fsBtn" title="全画面表示"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg></button>
     <button class="btn accent" id="helpBtn"><svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg><span>iPadに導入</span></button>
@@ -198,6 +200,7 @@ body.full #top,body.full #tabsRow,body.full #status{display:none}
     <p>追加したアイコンから起動すると全画面で開き、<b>開くたびに最新の天気図を自動で探して表示</b>します。アプリに戻ったときも自動で更新確認します。</p>
     <p>チャートごとに別アイコンを作りたい場合は、下のリンクをSafariで開いてから同じ手順で追加してください（そのチャートが直接開きます）。</p>
     <div class="links" id="helpLinks"></div>
+    <p>画像が荒いときは、上の「高画質PDF」で気象庁の元図(拡大しても線がくっきり)を開けます。図の中の日時(UTC)で最新か確認してください。</p>
     <p>操作：ピンチで拡大／ダブルタップで拡大・戻す／左右スワイプ（または画面端の矢印）で天気図切替／下のオレンジ帯で実況⇄24h予想を瞬間切替。</p>
     <button class="btn dark" id="helpClose">閉じる</button>
   </div>
@@ -213,6 +216,11 @@ const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k
 /* ====== 設定 ====== */
 const BASE='https://n-kishou.com/ee/image4/lfax/resize/';
 const official=c=>`https://n-kishou.com/ee/exp/exp01.html?cd=${c.cd}&cat=${c.cat}`;
+// 気象庁の元図(ベクターPDF)。ファイル名の末尾は初期値のUTC時(00/12)。表示中の最新図と同じ時刻の方を開く
+const jmaPdf=c=>{
+  const t=c.t||Math.floor((Date.now()-3*3600000)/43200000)*43200000;
+  return `https://www.jma.go.jp/bosai/numericmap/data/nwpmap/${c.cd}_${String(new Date(t).getUTCHours()).padStart(2,'0')}.pdf`;
+};
 const H12=43200000, H1=3600000, JST=9*H1, MAXBACK=7, STALE_H=16;
 const CHARTS=[
   {cd:'aupa20',  name:'AUPA20',   sub:'200hPa 実況',          kind:'obs',  cat:'e1', title:'アジア太平洋 200hPa 高度・気温・風・圏界面'},
@@ -337,6 +345,7 @@ function render(){
   $('#fetched').textContent=c.checking?'更新確認中…':(c.checked?`取得: ${hms(c.checked)}`:'');
   $('#refresh').classList.toggle('spin',CHARTS.some(x=>x.checking));
   $('#official').href=official(c); $('#official2').href=official(c);
+  $('#pdf').href=jmaPdf(c);
 
   // 読み込み中/エラー表示
   const msg=$('#msg'), show=!state.compare&&(!c.t&&(c.status==='loading'||c.status==='error')||c.status==='error'&&!c.el.naturalWidth);
