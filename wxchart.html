@@ -78,6 +78,8 @@ svg{display:block;flex:none}
 .chip{flex:none;white-space:nowrap;font-size:12.5px;color:var(--sub)}
 #standby{color:var(--green)} #standby.wait{color:var(--amber)}
 #standby i{display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:6px;vertical-align:1px}
+.qbtn{border:0;background:none;padding:0;font:inherit;font-size:12.5px;cursor:pointer}
+.qbtn.ok{color:var(--green)} .qbtn.wait{color:var(--amber)} .qbtn.ng{color:var(--sub)}
 #initChip{color:#c7d4f2}
 #initChip.warn{color:var(--amber);font-weight:700}
 #fetched{font-family:ui-monospace,Menlo,monospace}
@@ -162,6 +164,7 @@ body.full #top,body.full #tabsRow,body.full #status{display:none}
     <span class="badge obs" id="badge">実況</span>
     <span id="stTitle"></span>
     <span class="sp2"></span>
+    <button class="chip qbtn" id="qual" title="タップで高画質のON/OFF" hidden></button>
     <span class="chip" id="standby"><i></i><span></span></span>
     <span class="chip" id="initChip"></span>
     <span class="chip" id="fetched"></span>
@@ -217,10 +220,8 @@ const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k
 const BASE='https://n-kishou.com/ee/image4/lfax/resize/';
 const official=c=>`https://n-kishou.com/ee/exp/exp01.html?cd=${c.cd}&cat=${c.cat}`;
 // 気象庁の元図(ベクターPDF)。ファイル名の末尾は初期値のUTC時(00/12)。表示中の最新図と同じ時刻の方を開く
-const jmaPdf=c=>{
-  const t=c.t||Math.floor((Date.now()-3*3600000)/43200000)*43200000;
-  return `https://www.jma.go.jp/bosai/numericmap/data/nwpmap/${c.cd}_${String(new Date(t).getUTCHours()).padStart(2,'0')}.pdf`;
-};
+const jmaPdfAt=(cd,t)=>`https://www.jma.go.jp/bosai/numericmap/data/nwpmap/${cd}_${String(new Date(t).getUTCHours()).padStart(2,'0')}.pdf`;
+const jmaPdf=c=>jmaPdfAt(c.cd,c.t||Math.floor((Date.now()-3*3600000)/43200000)*43200000);
 const H12=43200000, H1=3600000, JST=9*H1, MAXBACK=7, STALE_H=16;
 const CHARTS=[
   {cd:'aupa20',  name:'AUPA20',   sub:'200hPa 実況',          kind:'obs',  cat:'e1', title:'アジア太平洋 200hPa 高度・気温・風・圏界面'},
@@ -242,6 +243,7 @@ const chartUrl=(cd,t,bust)=>`${BASE}${cd}_r${key(t)}.png${bust?`?_=${bust}`:''}`
 
 /* ====== 状態 ====== */
 const state={idx:1,compare:false,loop:null};
+const hi={on:ls.get('wx.hi')!=='0',blocked:false,running:false,lru:[]};   // 高画質(PDF→画像)の状態
 CHARTS.forEach((c,i)=>Object.assign(c,{i,t:0,url:'',status:'idle',checked:0,checking:false,job:null,optimistic:false,needFull:false}));
 
 /* ====== DOM構築 ====== */
@@ -301,12 +303,105 @@ function resolve(c){
     else c.status='ok';
     c.job=null;
     if(c.needFull){c.needFull=false;c.t=0;c.url='';c.status='loading';await resolve(c)}
-    render();
+    render(); pumpHi();
   })();
   return c.job;
 }
+
+/* ====== 高画質：気象庁の元図(ベクターPDF)をブラウザ内で画像化(PDF.js) ======
+   標準の縮小PNGを先に出し、できあがり次第これに差し替える。PDFが取得できなければ標準のまま。 */
+const PDFJS_BASE='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+const HI_LONG_SIDE=4096, HI_KEEP=4;
+let pdfjsP=null;
+function loadPdfJs(){
+  if(window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+  return pdfjsP||(pdfjsP=new Promise((res,rej)=>{
+    const s=document.createElement('script');
+    s.src=PDFJS_BASE+'pdf.min.js'; s.referrerPolicy='no-referrer';
+    s.onload=()=>{try{window.pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS_BASE+'pdf.worker.min.js';res(window.pdfjsLib)}catch(e){pdfjsP=null;rej(e)}};
+    s.onerror=()=>{pdfjsP=null;const e=new Error('pdf.js');e.kind='lib';rej(e)};
+    document.head.appendChild(s);
+  }));
+}
+async function buildHi(c,t){
+  const lib=await loadPdfJs();
+  const url=jmaPdfAt(c.cd,t)+'?t='+key(t);        // 同名ファイルが毎日上書きされるため、時刻ごとに別URLにしてキャッシュを避ける
+  let res;
+  try{res=await fetch(url,{mode:'cors',cache:'no-cache',referrerPolicy:'no-referrer'})}
+  catch(e){const er=new Error('net');er.kind='cors';throw er}
+  if(!res.ok){const er=new Error(String(res.status));er.kind='http';throw er}
+  const doc=await lib.getDocument({data:await res.arrayBuffer()}).promise;
+  try{
+    const page=await doc.getPage(1);
+    const v1=page.getViewport({scale:1});
+    // 1) 小さく描画して、図の部分(余白を除いた範囲)を求める
+    const s0=900/Math.max(v1.width,v1.height), v0=page.getViewport({scale:s0});
+    const c0=document.createElement('canvas'); c0.width=Math.ceil(v0.width); c0.height=Math.ceil(v0.height);
+    const g0=c0.getContext('2d',{willReadFrequently:true}); g0.fillStyle='#fff'; g0.fillRect(0,0,c0.width,c0.height);
+    await page.render({canvasContext:g0,viewport:v0}).promise;
+    const d=g0.getImageData(0,0,c0.width,c0.height).data;
+    let x0=c0.width,y0=c0.height,x1=-1,y1=-1;
+    for(let y=0;y<c0.height;y++)for(let x=0;x<c0.width;x++){
+      const i=(y*c0.width+x)*4;
+      if(d[i]<240||d[i+1]<240||d[i+2]<240){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+    }
+    c0.width=c0.height=0;
+    const pad=6;
+    if(x1<0){x0=0;y0=0;x1=v0.width;y1=v0.height}
+    const bx0=Math.max(0,(x0-pad)/s0), by0=Math.max(0,(y0-pad)/s0);
+    const bx1=Math.min(v1.width,(x1+pad)/s0), by1=Math.min(v1.height,(y1+pad)/s0);
+    const bw=bx1-bx0, bh=by1-by0;
+    // 2) 図の部分だけを高解像度で描画
+    let S=HI_LONG_SIDE/Math.max(bw,bh);
+    if(bw*S*bh*S>12.5e6) S=Math.sqrt(12.5e6/(bw*bh));
+    const cw=Math.round(bw*S), ch=Math.round(bh*S);
+    const cv=document.createElement('canvas'); cv.width=cw; cv.height=ch;
+    const g=cv.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,cw,ch);
+    await page.render({canvasContext:g,viewport:page.getViewport({scale:S}),transform:[1,0,0,1,-bx0*S,-by0*S]}).promise;
+    const blob=await new Promise((ok,ng)=>cv.toBlob(b=>b?ok(b):ng(new Error('toBlob')),'image/png'));
+    cv.width=cv.height=0;
+    return {url:URL.createObjectURL(blob),w:cw,h:ch};
+  }finally{try{doc.destroy()}catch(e){}}
+}
+function dropHi(c){
+  if(c.hi){try{URL.revokeObjectURL(c.hi.url)}catch(e){}c.hi=null}
+  hi.lru=hi.lru.filter(x=>x!==c);
+  if(c.url&&c.el.src!==c.url) c.el.src=c.url;       // 標準画質に戻す
+}
+function applyHi(c,t,url){
+  if(c.hi){try{URL.revokeObjectURL(c.hi.url)}catch(e){}}
+  c.hi={t,url}; c.el.src=url;
+  hi.lru=hi.lru.filter(x=>x!==c); hi.lru.push(c);
+  // メモリ節約：表示中の図と250hPaペアは残し、それ以外の古いものから標準画質へ戻す
+  const keep=new Set([CHARTS[state.idx],...PAIR,c]);
+  while(hi.lru.length>HI_KEEP){
+    const v=hi.lru.find(x=>!keep.has(x))||hi.lru.find(x=>x!==c);
+    if(!v) break;
+    dropHi(v);
+  }
+}
+// 先に作るのは「表示中の図」と「250hPaの実況/予想ペア」だけ。ほかの図は選んだときに作る
+const needHi=c=>hi.on&&!hi.blocked&&c.t&&!(c.hi&&c.hi.t===c.t)&&!(c.hiFail&&c.hiFail.t===c.t);
+async function pumpHi(){
+  if(hi.running||!hi.on||hi.blocked) return;
+  const cur=CHARTS[state.idx];
+  const c=[cur,...PAIR].find(needHi);
+  if(!c) return;
+  hi.running=true; c.hiBusy=true; render();
+  const t=c.t;
+  try{
+    const r=await buildHi(c,t);
+    if(c.t!==t||!hi.on) URL.revokeObjectURL(r.url); else applyHi(c,t,r.url);
+  }catch(e){
+    c.hiFail={t,kind:e.kind||'render',msg:String(e.message||e)};
+    if(e.kind==='cors'||e.kind==='lib') hi.blocked=true;   // 他の図も同じ理由で失敗するため中断
+  }
+  c.hiBusy=false; hi.running=false; render();
+  pumpHi();
+}
 function setSrc(c,t,url){
   const changed=c.url!==url;
+  if(c.hi&&c.hi.t!==t) dropHi(c);                 // 古い時刻の高画質は破棄
   c.t=t; c.url=url; c.status='ok'; c.optimistic=false;
   ls.set('wx.t.'+c.cd,String(t));
   if(changed) c.el.src=url;
@@ -346,6 +441,14 @@ function render(){
   $('#refresh').classList.toggle('spin',CHARTS.some(x=>x.checking));
   $('#official').href=official(c); $('#official2').href=official(c);
   $('#pdf').href=jmaPdf(c);
+  const q=$('#qual'); let qt='',qc='';
+  if(!hi.on){qt='高画質: OFF';qc='ng'}
+  else if(c.hi&&c.hi.t===c.t){qt='● 高画質(PDF)';qc='ok'}
+  else if(c.hiFail&&c.hiFail.t===c.t){qt='標準画質('+(c.hiFail.kind==='cors'?'PDFを取得できません':c.hiFail.kind==='http'?'PDF '+c.hiFail.msg:'PDF描画エラー')+')';qc='ng'}
+  else if(hi.blocked){qt='標準画質(PDFを取得できません)';qc='ng'}
+  else if(c.t){qt='高画質を準備中…';qc='wait'}
+  if(hi.on&&c.hi&&c.hi.t===c.t){qt='● 高画質(PDF)';qc='ok'}
+  q.textContent=qt; q.className='chip qbtn '+qc; q.hidden=!qt;
 
   // 読み込み中/エラー表示
   const msg=$('#msg'), show=!state.compare&&(!c.t&&(c.status==='loading'||c.status==='error')||c.status==='error'&&!c.el.naturalWidth);
@@ -382,7 +485,7 @@ function select(i){
   ls.set('wx.idx',c.cd);
   try{c.tab.scrollIntoView({inline:'nearest',block:'nearest'})}catch(e){}
   if(c.status==='error'||c.status==='idle') resolve(c);
-  render();
+  render(); pumpHi();
 }
 function flip(){select(CHARTS[state.idx]===PAIR[0]?PAIR[1].i:PAIR[0].i)}
 function stopLoop(){if(state.loop){clearInterval(state.loop);state.loop=null}$('#loopBtn').classList.remove('on');$('#loopIcon').innerHTML='<path d="M8 5v14l11-7z"/>'}
@@ -398,7 +501,8 @@ function toggleLoop(){
 function fillCmp(){
   PAIR.forEach((c,k)=>{
     const o=cmpPane[k];
-    if(c.url&&o.im.src!==c.url) o.im.src=c.url;
+    const u=(c.hi&&c.hi.t===c.t)?c.hi.url:c.url;
+    if(u&&o.im.src!==u) o.im.src=u;
     const when=c.t?(k===0?`初期値 ${md(c.t)} JST`:`初期値 ${md(c.t)} → 対象 ${md(c.t+24*H1)} JST`):'取得中…';
     o.lb.innerHTML=k===0?`<em>T+00h 実況</em> ${c.name}<br>${when}`:`<em class="f">T+24h 予想</em> ${c.name}<br>${when}`;
   });
@@ -493,7 +597,12 @@ $('#flip').addEventListener('click',()=>{stopLoop();flip()});
 $('#loopBtn').addEventListener('click',toggleLoop);
 $('#cmpBtn').addEventListener('click',()=>setCompare(!state.compare));
 $('#zbtn').addEventListener('click',()=>resetZ(true));
-$('#refresh').addEventListener('click',()=>{CHARTS.forEach(c=>{if(c.status==='error')c.status='loading'});refreshAll()});
+$('#refresh').addEventListener('click',()=>{CHARTS.forEach(c=>{if(c.status==='error')c.status='loading';c.hiFail=null});hi.blocked=false;refreshAll();pumpHi()});
+$('#qual').addEventListener('click',()=>{
+  hi.on=!hi.on; ls.set('wx.hi',hi.on?'1':'0');
+  if(!hi.on) CHARTS.forEach(dropHi); else {hi.blocked=false;CHARTS.forEach(c=>{c.hiFail=null});pumpHi()}
+  render();
+});
 $('#retry').addEventListener('click',()=>{const c=CHARTS[state.idx];c.status='loading';render();resolve(c)});
 const setFull=on=>{document.body.classList.toggle('full',on);$('#fsExit').hidden=!on;requestAnimationFrame(()=>{clampZ();applyZ()})};
 $('#fsBtn').addEventListener('click',()=>setFull(true));
