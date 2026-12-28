@@ -177,7 +177,7 @@ section{scroll-margin-top:60px}
         <span data-k="turb"><i style="background:var(--lgt)"></i>LGT</span><span data-k="turb"><i style="background:var(--mod)"></i>MOD</span><span data-k="turb"><i style="background:var(--sev)"></i>SEV</span>
         <span data-k="turb" id="lgAgree"><i style="border:2px solid var(--ink)"></i>両モデルともMOD以上</span>
         <span data-k="cloud"><i style="background:var(--cld);opacity:.28"></i>雲の可能性（湿度90%以上）</span><span data-k="cloud"><i style="background:var(--cld);opacity:.4"></i>SCT</span><span data-k="cloud"><i style="background:var(--cld);border:1.5px solid var(--cline)"></i>BKN以上</span><span data-k="cloud"><i class="ln" style="border-top:2px solid var(--cbc)"></i>対流（縦線、太いほど強い）</span>
-        <span data-k="wave"><i class="ln" style="border-top:2px solid var(--mtw)"></i>山岳波・富士後流の範囲</span>
+        <span data-k="wave"><i class="ln" style="border-top:2px solid var(--mtw)"></i>山岳波・富士後流の範囲</span><span data-k="wave"><i class="ln" style="border-top:2px dashed var(--mtw);opacity:.6"></i>山岳波が届く可能性（FL250より上）</span>
         <span><i class="ln" style="border-top:2.5px solid var(--ink)"></i>飛行経路</span>
         <span data-k="wind"><i class="ln" style="border-top:1.5px solid var(--ink3)"></i>等風速線（kt）</span>
         <span data-k="temp"><i class="ln" style="border-top:2px solid var(--fz)"></i>0°C</span><span data-k="temp"><i class="ln" style="border-top:2px dotted var(--fz)"></i>−20°C</span>
@@ -255,13 +255,14 @@ section{scroll-margin-top:60px}
       <h2>TURB</h2><p>経路上の各地点（間が長い区間は中間点を追加）と、その東西南北0.5°の風から3つの指標を計算しています。</p>
       <div class="wrap"><table class="tb num">
         <tr><th>指標</th><th>LGT</th><th>MOD</th><th>SEV</th></tr>
-        <tr><td>Ellrod TI2（10⁻⁷ s⁻²）FL180以上</td><td>4</td><td>8</td><td>12</td></tr>
-        <tr><td>鉛直シア VWS（kt/1000ft）</td><td>4</td><td>6.5</td><td>10</td></tr>
+        <tr><td>Ellrod TI2（10⁻⁷ s⁻²）FL180以上</td><td>4</td><td>20</td><td>35</td></tr>
+        <tr><td>鉛直シア VWS（kt/1000ft）</td><td>4</td><td>10</td><td>16</td></tr>
         <tr><td>リチャードソン数 Ri</td><td>1.0</td><td>0.5</td><td>0.25</td></tr>
       </table></div>
       <ul>
         <li>総合点 ＝ 最大の指標 × 0.6 ＋ 平均 × 0.4。1つの指標だけが突出してもSEVにはなりにくくしています。</li>
-        <li>「両方」は2モデルのうち強い方を採ります。TI2の閾値はEllrod指数の一般的な目安、VWSとRiの閾値と配合は経験的な設定で、PIREPとの照合は行っていません。</li>
+        <li>「両方」は2モデルのうち強い方を採ります。LGTの入口は一般的な目安と経験的な設定です。</li>
+        <li>MODとSEVの閾値は、2026年12月25〜28日の揺れの報告と照合して上げました。前の閾値では、実際はLGT前後の場所がSEVになる例が多かったためです。冬の4日間だけの結果で、SEVの報告はまだ照合できていません。MODの報告は、10件中7件がLGTの判定でした（2件は判定なし）。LGTの範囲でもMODに当たることがあります。</li>
         <li>FL060未満と後方乱気流は対象外です。対流の揺れは別に判定し、この3段階の図には混ぜていません。山岳波は別欄で判定します。</li>
         <li>高度は気圧高度（FL）です。通過時刻は、巡航TAS 485kt＋予報風、上昇3.3NM/1000ft、降下3.2NM/1000ftの概算です。</li>
         <li>MSMの上層データは鉛直に粗く（50〜100hPa間隔）、薄いシア層は弱めに出ます。GFSは25hPa間隔です。</li>
@@ -272,6 +273,7 @@ section{scroll-margin-top:60px}
         <li>資料に数値がない部分は独自の設定です。イは1°C以上低い、ウは減率3°C/km以下、エの気圧傾度は2hPa/100km以上、前線通過後は850hPaで12時間に5°C以上の降温としています。イは最新の実況時刻での比較で、通過時刻の予報ではありません。</li>
         <li>危険度は、ア（40ktで1点、50ktで2点）に、イ・ウ・エの該当数を足した目安です。発生確率ではありません。</li>
         <li>経路上の山岳波は、風上60NM以内の主な山脈について、稜線の直交成分20kt以上、角度のずれ、稜線付近の安定層で判定します。直交成分が稜線の6,000ft上で1.6倍以上なら捕捉波（FL250程度まで）、それ以外は上層へ伝わる波と見なします。</li>
+        <li>波線は範囲を示すだけで、揺れの強さではありません。FL250より上は、波が届く可能性があるだけなので薄い破線にしています。上空の風が強いと短い波は上へ伝わりにくいため、直交する風と安定度から求めた「伝われる最短の波長」が35kmを超える高度で打ち切ります。35kmは独自の設定で、実際の報告との照合は行っていません。</li>
         <li>山脈は概略の線と代表高度です。ローター、個々の峰、STARやレーダー誘導の経路は反映していません。</li>
       </ul>
       <h2 class="gap">雲とSkew-T</h2>
@@ -299,17 +301,17 @@ section{scroll-margin-top:60px}
 <script>
 "use strict";
 /* ---------- 経路 ---------- */
-const P={RJTT:[35.5533,139.7811],RJCC:[42.7752,141.6923],RJFF:[33.5859,130.4510],RJOO:[34.7850,135.4400],ROAH:[26.1958,127.6458],RJOM:[33.8272,132.6997],ROIG:[24.3964,124.2450],
-SYE:[36.15,140.15],GOC:[36.7433,140.3517],SDE:[38.1367,140.9233],MRE:[39.7017,141.125],AOM:[40.7333,140.6883],MADEG:[35.6167,138.2],MORVA:[35.3267,136.4267],WAKIT:[35.0333,134.925],CLOVE:[34.8233,133.8533],BASIL:[34.515,132.3783],KIRIN:[34.1217,130.8217],LAXAS:[35.0317,139.2417],BOPNO:[34.9433,138.1683],OHDAI:[34.5167,136.3183],XAC:[34.7122,139.4139],KEC:[33.4483,135.795],SUC:[32.7533,133.015],TNE:[30.605,130.9917],ALC:[28.4317,129.7133],ONC:[27.3867,128.665],XMC:[35.0767,138.1517],KCC:[34.925,136.6817],KCE:[34.4883,135.2517],KTE:[34.2167,134.0167],TOHME:[34.8533,137.4733],KOHWA:[34.7050,136.9583],AYANO:[33.7583,135.425],LAXEL:[33.4,134.8167],TONAR:[32.8933,133.9083],KXC:[31.8017,130.7183],GANAS:[27.35,127.6],DIANA:[25.1,125],MAIKO:[34.6117,134.9967],ADGIR:[33.3933,133.0833],KONGU:[31.9533,131.69],SWANO:[29.575,130.075],IHEYA:[27.0117,127.9033]};
+const P={RJTT:[35.5533,139.7811],RJCC:[42.7752,141.6923],RJFF:[33.5859,130.4510],RJOO:[34.7850,135.4400],ROAH:[26.1958,127.6458],RJOM:[33.8272,132.6997],ROIG:[24.3964,124.2450],RJFT:[32.8372,130.8553],NINOX:[35.4983,139.1650],BIVET:[35.4733,138.6767],MIDER:[35.0167,135.8267],BIZEN:[34.7100,134.2150],ONDOC:[34.2100,132.5550],BAMBO:[34.3133,132.8833],OOITA:[33.2200,131.7033],
+SYE:[36.15,140.15],GOC:[36.7433,140.3517],SDE:[38.1367,140.9233],MRE:[39.7017,141.125],AOM:[40.7333,140.6883],MADEG:[35.6167,138.2],MORVA:[35.3267,136.4267],WAKIT:[35.0333,134.925],CLOVE:[34.8233,133.8533],BASIL:[34.515,132.3783],KIRIN:[34.1217,130.8217],LAXAS:[35.0317,139.2417],BOPNO:[34.9433,138.1683],OHDAI:[34.5167,136.3183],XAC:[34.7122,139.4139],KEC:[33.4483,135.795],SUC:[32.7533,133.015],TNE:[30.605,130.9917],ALC:[28.4317,129.7133],ONC:[27.4333,128.6983],KCC:[35.2650,136.9150],TOHME:[34.8533,137.4733],KOHWA:[34.7050,136.9583],AYANO:[33.7583,135.425],LAXEL:[33.4,134.8167],TONAR:[32.8933,133.9083],KXC:[31.8017,130.7183],GANAS:[27.35,127.6],DIANA:[25.1,125],MAIKO:[34.6117,134.9967],ADGIR:[33.3933,133.0833],KONGU:[31.9533,131.69],SWANO:[29.575,130.075],IHEYA:[27.0117,127.9033]};
 const ROUTES={
 "RJTT–RJCC 新千歳":"RJTT SYE GOC SDE MRE AOM RJCC","RJTT–RJFF 福岡":"RJTT MADEG MORVA WAKIT CLOVE BASIL KIRIN RJFF",
 "RJTT–RJOO 伊丹":"RJTT LAXAS BOPNO OHDAI RJOO","RJTT–ROAH 那覇":"RJTT XAC KEC SUC TNE ALC ONC ROAH",
-"RJTT–RJOM 松山":"RJTT LAXAS XMC KCC KCE KTE RJOM","RJTT–ROIG 石垣":"RJTT LAXAS TOHME KOHWA AYANO LAXEL TONAR KXC GANAS DIANA ROIG",
+"RJTT–RJOM 松山":"RJTT NINOX BIVET KCC MIDER BIZEN BAMBO RJOM","RJTT–RJFT 熊本":"RJTT NINOX BIVET KCC MIDER BIZEN ONDOC OOITA RJFT","RJTT–ROIG 石垣":"RJTT LAXAS TOHME KOHWA AYANO LAXEL TONAR KXC GANAS DIANA ROIG",
 "RJOO–ROAH 伊丹–那覇":"RJOO MAIKO ADGIR KONGU SWANO ONC IHEYA ROAH"};
 const wpOf=s=>s.split(" ").map(n=>({n,lat:P[n][0],lon:P[n][1]}));
 
 /* ---------- 設定値 ---------- */
-const TH={ti2:[4,8,12],vws:[4,6.5,10],iri:[1,2,4]};
+const TH={ti2:[4,20,35],vws:[4,10,16],iri:[1,2,4]};
 const FL0=60,FL1=450,FLS=10,NF=(FL1-FL0)/FLS+1;
 const STEN=0.5,HORIZON=30,HOURS=36,THR=.25,BK=.40,HUM=90; // BKは空港の実況2週間との照合で.56から変更
 const M={ // lv: 取得する気圧面 / tl: TURB計算に使う気圧面
@@ -592,11 +594,15 @@ function conv(C){const q=C.pc;if(!q||!q.el||q.cape<50)return null;const b=hAtP(C
 const VAR_W=8; // 富士山付近の偏差 (WMM, 2026年末で約8°W)
 // 主な山脈の概略線 [名称, 稜線の代表高度ft, 緯度経度…]
 const RANGES=[["日高山脈",5500,42.95,142.75,42.1,143.2],["大雪・十勝",6000,43.65,142.85,43.2,142.68],["奥羽山脈北部",4700,40.65,140.88,39.85,140.95,38.96,140.79],["奥羽山脈南部",5500,38.96,140.79,38.14,140.45,37.73,140.14,37.12,139.96],["朝日・飯豊",6000,38.26,139.92,37.85,139.7],["越後・三国山脈",6200,37.15,139.2,36.84,138.93,36.65,138.5],["飛騨山脈",9200,36.9,137.72,36.3,137.65,35.89,137.48],["木曽山脈",8200,35.85,137.82,35.4,137.68],["赤石山脈",9200,35.8,138.22,35.3,138.1],["八ヶ岳・秩父",7500,36.1,138.36,35.87,138.7,35.86,138.95],["両白山地",5800,36.25,136.77,35.75,136.7],["鈴鹿山脈",3500,35.3,136.42,34.9,136.42],["紀伊山地",4800,34.3,135.9,33.9,135.8],["中国山地",3700,35.35,134.4,35.2,133.3,34.6,132.1],["四国山地",5200,33.85,134.09,33.77,133.11,33.5,132.8],["九州山地",4600,33.1,131.25,32.83,131.35,32.2,131.1,31.93,130.86]];
+const WHI=250,WLM=35; // 山岳波: FL250より上は「届く可能性」。上へ伝われる最短の波長がこの値(km)を超えたら、そこまでとする
 const WLV=["低い","注意","警戒","強い警戒"];
 const nm=(o,p)=>[(p.lon-o.lon)*60*Math.cos(rad((o.lat+p.lat)/2)),(p.lat-o.lat)*60];
 const adf=(a,b)=>Math.abs((a-b+540)%360-180);
 function envFt(C,ft){const P=C.P;let i=0;while(i<P.length-2&&ft>P[i+1].ft)i++;const a=P[i],b=P[i+1],f=clamp((ft-a.ft)/(b.ft-a.ft),0,1);return{u:a.u+(b.u-a.u)*f,v:a.v+(b.v-a.v)*f,T:a.T+(b.T-a.T)*f,fl:a.fl+(b.fl-a.fl)*f}}
 function stab(P,lo,hi){let m=null;for(let k=1;k<P.length;k++){const a=P[k-1],b=P[k];if(b.ft<=lo||a.ft>=hi||b.ft-a.ft<300)continue;const g=(a.T-b.T)/((b.ft-a.ft)*.0003048);if(!m||g<m.g)m={g,a:a.ft,b:b.ft}}return m} // 最も安定な層の減率 °C/km
+// 直交風Uと安定度Nから、上へ伝われる最短の波長 2πU/N がWLMを超える高度を探す（約4,000ft厚ごと。FL250より下では打ち切らない）
+function waveCap(C,h,nx,ny){const P=C.P,th=o=>(o.T+K0)*Math.pow(1000/o.p,.2857);for(let i=0;i<P.length-1;i++){const a=P[i];if(a.p==null||a.ft<h+3000)continue;let k=i+1;while(k<P.length-1&&P[k].ft-a.ft<4000)k++;const b=P[k];if(b.ft-a.ft<2000)return null;
+    const N2=9.80665*Math.log(th(b)/th(a))/((b.ft-a.ft)*.3048),U=(Math.abs(a.u*nx+a.v*ny)+Math.abs(b.u*nx+b.v*ny))/2*.514444;if(2*Math.PI*U/Math.sqrt(Math.max(1e-6,N2))/1000>WLM&&(a.fl+b.fl)/2>=WHI)return Math.max(WHI,a.fl)}return null}
 function waveAt(C,p,fl){
   let best=null;for(const R of RANGES){const h=R[1],w=envFt(C,h),s=Math.hypot(w.u,w.v);if(s<20)continue;const wx=-w.u/s,wy=-w.v/s; // 風上向き
     for(let k=2;k+3<R.length;k+=2){const[ax,ay]=nm(p,{lat:R[k],lon:R[k+1]}),[bx,by]=nm(p,{lat:R[k+2],lon:R[k+3]}),ex=bx-ax,ey=by-ay,D=wx*ey-wy*ex;if(Math.abs(D)<1e-6)continue;
@@ -604,12 +610,12 @@ function waveAt(C,p,fl){
       const L=Math.hypot(ex,ey),nx=ey/L,ny=-ex/L,un=Math.abs(w.u*nx+w.v*ny),ang=deg(Math.acos(clamp(un/s,0,1)));if(ang>45||un<20)continue;
       const st1=stab(C.P,h-1000,h+6500),ok=st1&&st1.g<=4.5,up=envFt(C,h+6000),sg=Math.sign(w.u*nx+w.v*ny),u2=(up.u*nx+up.v*ny)*sg,r=u2/un;
       let lv=un>=45?3:un>=30?2:1;if(!ok)lv--;if(ang>30)lv--;if(d>40)lv--;if(lv<1)continue;
-      let top,ty;if(r>=1.6){ty="捕捉波（中下層）";top=250}else{ty="上層へ伝播";top=C.trop||400;for(const o of C.P)if(o.ft>h+3000&&(o.u*nx+o.v*ny)*sg<10){top=Math.min(top,o.fl);if(top<C.trop-20)ty="途中の高度で減衰";break}}
+      let top,ty;if(r>=1.6){ty="捕捉波（中下層）";top=250}else{ty="上層へ伝播";top=C.trop||400;for(const o of C.P)if(o.ft>h+3000&&(o.u*nx+o.v*ny)*sg<10){top=Math.min(top,o.fl);if(top<C.trop-20)ty="途中の高度で減衰";break}const j=waveCap(C,h,nx,ny);if(j&&j<top){top=j;ty="上層の強い風で弱まる"}}
       const o={n:R[0],h,d,un,ang,s,wd:dirOf(w.u,w.v),lv,st:ok?st1:null,ty,top,r,hit:fl<=top+10&&fl>0};if(!best||o.lv>best.lv||(o.lv===best.lv&&o.d<best.d))best=o}}
   return best}
 function waves(){
   const o=[],mk=cmk();A.run.forEach((q,i)=>{const p=posAt(A.R.wps,A.R.cum,q.d),C=colAt(mk,nearPt(q.d));if(!C)return;const w=waveAt(C,p,q.fl);if(!w)return;const l=o[o.length-1];
-    if(l&&l.n===w.n&&i-l.i<=2){l.i=i;l.b=q;l.hit=l.hit||w.hit;l.f1=q.fl;if(w.lv>l.m.lv||(w.lv===l.m.lv&&w.un>l.m.un))l.m=w}else o.push({n:w.n,i,a:q,b:q,hit:w.hit,m:w,f0:q.fl,f1:q.fl})});return o}
+    if(l&&l.n===w.n&&i-l.i<=2){l.i=i;l.b=q;l.hit=l.hit||w.hit;l.low=l.low||(w.hit&&q.fl<=WHI);l.f1=q.fl;if(w.lv>l.m.lv||(w.lv===l.m.lv&&w.un>l.m.un))l.m=w}else o.push({n:w.n,i,a:q,b:q,hit:w.hit,low:w.hit&&q.fl<=WHI,m:w,f0:q.fl,f1:q.fl})});return o}
 /* 富士山: aux は t0-18h から始まる */
 const AX=18;
 function auxP(j,lv,h){const g=(n,k)=>{const a=j[n];return a?a[k]:null},t=clamp(h+AX,0,j.time.length-1),k=Math.floor(t),f=t-k,o=[];
@@ -652,7 +658,7 @@ function drawTerr(){
     const mo=new Date(tms(E.h)+9*36e5).getUTCMonth()+1;$("fujiNote").textContent=`風向は${adf(E.b.d,315)<=30?"NWで、典型例に当てはまります":"典型例のNWではありません"}。${mo===3?"3月は過去に多い時期です。":mo===12||mo<3?"冬期季節風の時期です。":""}格子平均の予報風なので、山頂の実際の風はこれより強いことがあります。`;
     fujiMap(E);drawFw(E)}
   const W=[...A.W].sort((a,b)=>b.hit-a.hit||a.a.h-b.a.h);
-  $("mtw").innerHTML=W.length?W.map(q=>{const m=q.m;return`<li>${tag(m.lv)}<div><b>${esc(q.n)}の風下</b>　${rg(q.a.h,q.b.h)}　${fr(q.f0,q.f1)}</div><div class="sub num">稜線（約${m.h.toLocaleString("en-US")}ft）の風 ${p3(Math.round(m.wd/5)*5||360)}°/${Math.round(m.s)}kt、直交成分 ${Math.round(m.un)}kt。${m.st?`稜線付近に安定層（${m.st.g.toFixed(1)}°C/km）`:"稜線付近の安定層は弱い"}。${m.ty}、影響は${flT(Math.round(m.top/10)*10)}付近まで。${q.hit?"":"通過高度はその上です。"}</div></li>`}).join(""):"<li><div>経路の風上60NM以内に、稜線と直交する20kt以上の風が吹く山脈はありません。</div></li>";
+  $("mtw").innerHTML=W.length?W.map(q=>{const m=q.m;return`<li>${tag(m.lv)}<div><b>${esc(q.n)}の風下</b>　${rg(q.a.h,q.b.h)}　${fr(q.f0,q.f1)}</div><div class="sub num">稜線（約${m.h.toLocaleString("en-US")}ft）の風 ${p3(Math.round(m.wd/5)*5||360)}°/${Math.round(m.s)}kt、直交成分 ${Math.round(m.un)}kt。${m.st?`稜線付近に安定層（${m.st.g.toFixed(1)}°C/km）`:"稜線付近の安定層は弱い"}。${m.ty}。${m.top>WHI+5?`FL250より上は、${flT(Math.round(m.top/10)*10)}付近まで届く可能性があるだけです`:`影響は${flT(Math.round(m.top/10)*10)}付近まで`}。${q.hit?"":"通過高度はその上です。"}</div></li>`}).join(""):"<li><div>経路の風上60NM以内に、稜線と直交する20kt以上の風が吹く山脈はありません。</div></li>";
   $("mtw").querySelectorAll("li").forEach(l=>{if(!l.querySelector(".tag"))l.style.display="block"})}
 function drawFw(E){ // 山頂風の時系列
   const cv=$("fujiW"),[x,W,Hh]=ctxOf(cv),l=30,r=6,t=26,b=20,w=W-l-r,h=Hh-t-b,N=HOURS,X=k=>l+k/N*w,ks=[["g",LVG,[]],["m",LVM,[5,4]]].filter(q=>A.aux[q[0]]),S=ks.map(q=>Array.from({length:N+1},(_,k)=>{const C=auxP(A.aux[q[0]],q[1],k);if(!C)return null;const e=envFt(C,FUJI.ft);return[Math.hypot(e.u,e.v),dirOf(e.u,e.v)]})),mx=Math.max(70,...S.flat().filter(Boolean).map(q=>q[0]+5)),Y=v=>t+h*(1-v/mx);
@@ -826,7 +832,7 @@ function drawProbe(C){
   $("probe").innerHTML=`<b>${st.sk?H(h):"巡航"+flT(st.fl)}（${Math.round(p)}hPa）　${y?y.a+"の雲中":C.lim&&p<C.lim.p-1?"雲は判定不可":"雲層の外"}</b><br>気温 ${e.T.toFixed(1)}°C　露点 ${e.Td==null?"–":e.Td.toFixed(1)+"°C"}　風 ${p3(Math.round(dirOf(e.u,e.v)/5)*5||360)}°/${Math.round(Math.hypot(e.u,e.v))}kt<br>${e0==null?"湿度データなし":`RH 水 ${Math.round(e0/esw(e.T)*100)}%${e.T<0?`　氷 ${Math.round(e0/esi(e.T)*100)}%`:""}`}`}
 function drawSum(){
   $("cvBox").innerHTML=A.V.length?`<b>対流の揺れ</b>　CBやTCUの雲に入った場合の強さ<ul class="enc">${A.V.map(q=>{const v=cvSev(q.w),f0=Math.round(q.a.fl/10)*10,f1=Math.round(q.b.fl/10)*10,x=near(q.a.d),y=near(q.b.d);return`<li><span class="tag t${v}">${SEVN[v]}</span><div><b>${rg(q.a.h,q.b.h)}</b>　${fr(f0,f1)}　${q.k}</div><div class="sub">${esc(x===y?x+"付近":x+" → "+y)}。上昇流の目安 ${Math.round(q.w)}m/s（${flT(Math.round(q.pk.fl/10)*10)}）${q.k==="CB"?"。CBは強さにかかわらず回避の対象です":""}</div></li>`}).join("")}</ul>`:"<b>対流の揺れ</b>　飛行経路の高度にCBやTCUがかかる予想なし";
-  const wv=A.W.filter(q=>q.hit).map(q=>`${esc(q.n)}の風下 ${rg(q.a.h,q.b.h)}（${WLV[q.m.lv]}）`);
+  const wv=A.W.filter(q=>q.hit).map(q=>`${esc(q.n)}の風下 ${rg(q.a.h,q.b.h)}（${q.low?WLV[q.m.lv]:"FL250より上に届く可能性"}）`);
   $("waveSum").innerHTML=`<b>山岳波</b>　${wv.length?wv.join("、"):"飛行高度に影響しそうな山脈なし"}。${A.E?`<b>富士山後流</b>　${WLV[A.E.lv]}（山頂風${Math.round(A.E.b.s)}kt、経路は風下60°幅の${A.X.length?"中":"外"}）。`:""}`;
   const mk=cmk(),n=A.R.pts.length,Cs=A.R.pts.map((_,i)=>colAt(mk,i)),tp=Cs.reduce((a,C,i)=>C&&C.top&&(!a||C.wide[C.wide.length-1].top.fl>a.fl)?{fl:C.wide[C.wide.length-1].top.fl,h:C.wide[C.wide.length-1].top,i,o:C.top.open}:a,null),grp=f=>{const o=[];let pv=-9;Cs.forEach((C,i)=>{if(!C||!f(C))return;const m=A.R.pts[i].n;if(i===pv+1)o[o.length-1][1]=m;else o.push([m,m]);pv=i});return o},isCb=C=>{const q=conv(C);return q&&q.cb},cb=grp(isCb),tc=grp(C=>C.emb&&!isCb(C)),jn=o=>o.map(q=>esc(q[0]===q[1]?q[0]:q[0]+"〜"+q[1])).join("、");
   $("cloudSum").innerHTML=`<b>雲（${st.model!=="gfs"&&st.model!=="msm"&&A.F.gfs&&A.F.msm?"CEILINGはGFSとMSM、ほかはGFS":M[mk].name}）</b>　CEILING ${esc(A.R.pts[0].n)} ${ceilT(0)}、${esc(A.R.pts[n-1].n)} ${ceilT(n-1)}（MSL）。最も高いTOPは${tp?`${H(tp.h)}${tp.o?"以上":""}（${esc(A.R.pts[tp.i].n)}）`:"なし"}。${cb.length?`CBの可能性：${jn(cb)}。`:""}${tc.length?`雲に埋もれたTCUの可能性：${jn(tc)}。`:""}`}
@@ -877,7 +883,7 @@ function drawCross(){
       for(let px=Math.ceil(x0/9)*9;px<x1;px+=9)for(let f=0;f<440;f+=10){const r=cvW(C,f+5),v=r?cvSev(r.w):0;if(!v)continue;x.lineWidth=[0,.7,1.6,3][v];x.beginPath();x.moveTo(px,Y(f));x.lineTo(px,Y(f+10));x.stroke()}
       const u=C.cv.reduce((a,b)=>b.t>a.t?b:a),n=C.cv.some(q=>q.k==="CB")?"CB":"TCU";if(pv!==n){x.textAlign="center";halo(n,clamp((x0+x1)/2,l+16,l+w-16),Math.max(t+8,Y(u.t)-9),css("--ink"))}pv=n})}
   if(st.L.wave){const band=(d0,d1,f0,f1,n,lv)=>{let a=X(d0),b=X(d1);if(b-a<34){const c=clamp((a+b)/2,l+17,l+w-17);a=c-17;b=c+17}const y0=Y(f0),y1=Y(Math.min(f1,FL1-8));x.strokeStyle=css("--mtw");x.lineWidth=lv>=3?2.2:lv===2?1.7:1.1;
-      for(let y=y0;y>y1+3;y-=30){x.beginPath();for(let p=a;p<=b;p+=2){const v=y-Math.sin((p-a)/17*Math.PI)*4;p===a?x.moveTo(p,v):x.lineTo(p,v)}x.stroke()}x.font="12px -apple-system,sans-serif";x.textAlign="center";halo(n,(a+b)/2,Math.max(t+8,y1-8),css("--ink"))};
+      const yh=Y(WHI);for(let y=y0;y>y1+3;y-=30){const up=y<yh-2;x.globalAlpha=up?.75:1;x.setLineDash(up?[3,4]:[]);x.lineWidth=up?1.1:lv>=3?2.2:lv===2?1.7:1.1;x.beginPath();for(let p=a;p<=b;p+=2){const v=y-Math.sin((p-a)/17*Math.PI)*4;p===a?x.moveTo(p,v):x.lineTo(p,v)}x.stroke()}x.globalAlpha=1;x.setLineDash([]);x.font="12px -apple-system,sans-serif";x.textAlign="center";halo(n,(a+b)/2,Math.max(t+8,y1-8),css("--ink"))};
     for(const q of A.W)band(q.a.d,q.b.d,q.m.h/100,q.m.top,q.n.replace(/山脈|山地/,""),q.m.lv);
     if(A.E&&A.E.lv){let z=null;A.run.forEach((q,i)=>{const p=posAt(A.R.wps,A.R.cum,q.d);if(dist(FUJI,p)<=65&&adf(brg(FUJI,p),A.E.lee)<=30)z=z?[z[0],q.d]:[q.d,q.d]});if(z)band(z[0],z[1],20,160,"富士後流",A.E.lv)}}
   // 飛行経路
