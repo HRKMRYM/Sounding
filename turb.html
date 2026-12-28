@@ -113,10 +113,10 @@ details ul{padding-left:20px;margin:6px 0}
 .w0,.w1,.w2,.w3{width:auto;min-width:52px;padding:2px 7px}
 #mtw li{grid-template-columns:auto 1fr}#mtw .sub{grid-column:1/-1}
 #fujiTbl li{grid-template-columns:76px 1fr}#fujiTbl .tag{width:76px}
-.fgrid{display:grid;gap:12px;margin-top:10px}#fuji{max-width:none;height:250px}#fujiW{height:190px}
+.fgrid{display:grid;gap:12px;margin-top:10px}#fuji{max-width:none;height:372px}#fujiW{height:190px}#fujiStar li{grid-template-columns:76px 1fr}#fujiStar .tag{width:76px}#fujiStar .sub{grid-column:2}
 .obs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}.obs input{width:76px;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--plot);padding:0 8px;font-size:16px}
 #fujiBox>p{margin-top:8px}
-@media(min-width:760px){.fgrid{grid-template-columns:1fr 1fr}}
+@media(min-width:760px){.fgrid{grid-template-columns:3fr 2fr}#fuji{height:560px}}
 nav{position:sticky;top:0;z-index:5;display:flex;gap:4px;overflow-x:auto;background:var(--bg);margin:0 -2px;padding:8px 2px}
 nav a{flex:none;color:var(--ink);text-decoration:none;min-height:40px;display:flex;align-items:center;padding:0 12px;border-radius:8px;background:var(--sunk);font-size:14px}
 nav+.panel{margin-top:4px}
@@ -238,10 +238,11 @@ section{scroll-margin-top:60px}
         <p id="fujiRoute" style="font-weight:700"></p>
         <p id="fujiFix"></p>
         <div class="fgrid">
-          <div><p class="sub">風下60°幅と経路</p><canvas id="fuji" role="img" aria-label="富士山の風下側60度の範囲と経路"></canvas></div>
+          <div><p class="sub">風下60°幅とRJTT到着経路（RWY34R/34LのSTAR）</p><canvas id="fuji" role="img" aria-label="富士山の風下側60度の範囲と、羽田のOSHIMA・GODIN到着経路"></canvas><p class="sub">茶色の太線：風下60°幅・65NM以内を通る区間。点線：選んだ経路と、STAR終点から羽田までのつなぎ。</p></div>
           <div><p class="sub">山頂高度の予報風（kt）　実線GFS、破線MSM</p><canvas id="fujiW" role="img" aria-label="富士山頂高度の予報風の時系列"></canvas></div>
         </div>
-        <ul class="enc" id="fujiTbl"></ul>
+        <p style="font-weight:700">STARへの影響</p><ul class="enc" id="fujiStar"></ul><p class="sub" id="fujiStarNote"></p>
+        <p style="font-weight:700">後流が起きる条件</p><ul class="enc" id="fujiTbl"></ul>
         <p class="sub" id="fujiNote"></p>
         <div class="obs"><span>実況で判定</span><input id="oD" inputmode="numeric" placeholder="風向°" aria-label="山頂の風向"><input id="oS" inputmode="numeric" placeholder="風速kt" aria-label="山頂の風速"><input id="oT" inputmode="text" placeholder="気温°C" aria-label="山頂の気温"><button id="oOk">反映</button><button id="oNo">予報に戻す</button></div>
         <p class="sub" id="oMsg" role="status"></p>
@@ -269,7 +270,8 @@ section{scroll-margin-top:60px}
       </ul>
       <h2 class="gap">山岳波・富士山後流</h2>
       <ul>
-        <li>富士山後流は、資料の条件ア〜エと範囲（風下60°幅、27NM・16,000ft以内で強い、上限は山頂の約3倍＝37,000ft）で判定します。水平方向は富士山から65NMまでを表示します。</li>
+        <li>富士山後流は、資料の条件ア〜エと範囲（風下60°幅、27NM・16,000ft以内で強い、上限は山頂の約3倍＝37,000ft）で判定します。水平方向は富士山から65NMまでを判定し、図ではその先の境界を破線で延ばしています。</li>
+        <li>到着経路は、AIP JapanのRJTT AD2.24（OSHIMA 1A／1K／2C、GODIN 2A／2K／1C ARRIVAL、図は2025年10月2日発効）から作りました。航法には使わず、最新のAIPで確認してください。海岸線はNatural Earthです。</li>
         <li>資料に数値がない部分は独自の設定です。イは1°C以上低い、ウは減率3°C/km以下、エの気圧傾度は2hPa/100km以上、前線通過後は850hPaで12時間に5°C以上の降温としています。イは最新の実況時刻での比較で、通過時刻の予報ではありません。</li>
         <li>危険度は、ア（40ktで1点、50ktで2点）に、イ・ウ・エの該当数を足した目安です。発生確率ではありません。</li>
         <li>経路上の山岳波は、風上60NM以内の主な山脈について、稜線の直交成分20kt以上、角度のずれ、稜線付近の安定層で判定します。直交成分が稜線の6,000ft上で1.6倍以上なら捕捉波（FL250程度まで）、それ以外は上層へ伝わる波と見なします。</li>
@@ -656,7 +658,7 @@ function drawTerr(){
       +row("ウ","13,000ft以下に安定・等温層",c.u,E.sl?`最も安定な層で${E.sl.g.toFixed(1)}°C/km（${(Math.round(E.sl.a/500)*500).toLocaleString("en-US")}〜${(Math.round(E.sl.b/500)*500).toLocaleString("en-US")}ft）${E.sl.g<=1?"、等温か逆転":""}`:"–")
       +row("エ","寒冷前線通過後、気圧傾度大、ジェット150kt以上",c.e==null?null:c.e===3,c.e==null?"–":`3条件中${c.e}つ。ジェット ${Math.round(E.jet)}kt、気圧傾度 ${E.pg==null?"–":E.pg.toFixed(1)}hPa/100km、850hPaの12時間降温 ${E.cf==null?"–":Math.max(0,E.cf).toFixed(0)}°C`);
     const mo=new Date(tms(E.h)+9*36e5).getUTCMonth()+1;$("fujiNote").textContent=`風向は${adf(E.b.d,315)<=30?"NWで、典型例に当てはまります":"典型例のNWではありません"}。${mo===3?"3月は過去に多い時期です。":mo===12||mo<3?"冬期季節風の時期です。":""}格子平均の予報風なので、山頂の実際の風はこれより強いことがあります。`;
-    fujiMap(E);drawFw(E)}
+    fujiMap(E);starList(E);drawFw(E)}
   const W=[...A.W].sort((a,b)=>b.hit-a.hit||a.a.h-b.a.h);
   $("mtw").innerHTML=W.length?W.map(q=>{const m=q.m;return`<li>${tag(m.lv)}<div><b>${esc(q.n)}の風下</b>　${rg(q.a.h,q.b.h)}　${fr(q.f0,q.f1)}</div><div class="sub num">稜線（約${m.h.toLocaleString("en-US")}ft）の風 ${p3(Math.round(m.wd/5)*5||360)}°/${Math.round(m.s)}kt、直交成分 ${Math.round(m.un)}kt。${m.st?`稜線付近に安定層（${m.st.g.toFixed(1)}°C/km）`:"稜線付近の安定層は弱い"}。${m.ty}。${m.top>WHI+5?`FL250より上は、${flT(Math.round(m.top/10)*10)}付近まで届く可能性があるだけです`:`影響は${flT(Math.round(m.top/10)*10)}付近まで`}。${q.hit?"":"通過高度はその上です。"}</div></li>`}).join(""):"<li><div>経路の風上60NM以内に、稜線と直交する20kt以上の風が吹く山脈はありません。</div></li>";
   $("mtw").querySelectorAll("li").forEach(l=>{if(!l.querySelector(".tag"))l.style.display="block"})}
@@ -667,16 +669,46 @@ function drawFw(E){ // 山頂風の時系列
   S.forEach((s,i)=>{x.setLineDash(ks[i][2]);x.strokeStyle=css("--ink");x.lineWidth=2;x.beginPath();let on=false;s.forEach((q,k)=>{if(!q){on=false;return}on?x.lineTo(X(k),Y(q[0])):x.moveTo(X(k),Y(q[0]));on=true});x.stroke()});x.setLineDash([]);
   for(let k=1;k<=N;k++){const d=new Date(tms(k)+9*36e5),hh=d.getUTCHours();if(k%4===2&&S[0][k])barb(x,X(k),t-4,S[0][k][0],S[0][k][1],css("--ink2"));if(hh%6===0){x.fillStyle=css("--ink3");x.textAlign="center";x.fillText(hh?hh+"時":`${d.getUTCMonth()+1}/${d.getUTCDate()}`,clamp(X(k),l+10,W-16),t+h+12)}}
   x.strokeStyle=css("--ink");x.lineWidth=1.5;x.setLineDash([3,3]);x.beginPath();x.moveTo(X(E.h),t);x.lineTo(X(E.h),t+h);x.stroke();x.setLineDash([]);x.textAlign=E.h>N*.7?"right":"left";halo(x,"通過",X(E.h)+(E.h>N*.7?-5:5),t+h-10,css("--ink"))}
-function fujiMap(E){
-  const[x,W,H]=ctxOf($("fuji")),k=Math.min(W/122,H/92),ox=W*.42,oy=H*.5,xy=p=>{const q=nm(FUJI,p);return[ox+q[0]*k,oy-q[1]*k]},c=E.lv?css("--mtw"):css("--ink3"),L=E.lee;
-  x.fillStyle=css("--plot");x.fillRect(0,0,W,H);x.save();x.beginPath();x.rect(0,0,W,H);x.clip();
+/* RJTT RNAV STAR RWY34R/34L（AIP Japan RJTT AD2.24-STAR-11〜14、23〜26。図はEFF 2 OCT 2025、座標表はEFF 31 OCT 2024） */
+const SP={ANZAC:[34.8413,139.6963],ARLON:[35.2570,139.9833],CIVIC:[35.1446,140.4311],CLONE:[34.7327,140.1489],CREAM:[35.2954,140.1034],EPSON:[35.5101,140.2183],KAIHO:[35.3161,139.7784],TT450:[34.8817,139.7850],TT451:[34.8380,139.9595],TT452:[34.8537,140.1000],TT453:[34.9107,140.2239],TT460:[34.8146,140.3269],TT461:[35.0084,140.4994],TT462:[35.2426,140.3819],TT463:[35.3571,140.3770],TT464:[35.4382,140.3274],UMUKI:[35.2053,139.8137],WANDA:[35.0320,140.3317],WEDGE:[35.1501,139.9796],XAC:[34.7123,139.4140],ANDEN:[35.2050,140.0930],CHIPS:[36.2133,140.2436],COACH:[35.6267,140.2087],COLOR:[36.0212,140.2055],COPSE:[35.7830,140.2015],EDDIE:[35.2465,140.3614],GODIN:[36.4070,140.2822],TT465:[35.4942,140.2098],TT466:[35.4275,140.3111],TT467:[35.3528,140.3568],TT468:[35.2046,140.2341]};
+const STAR=[["OSHIMA 1A","XAC ANZAC TT450 TT451 TT452 TT453 WANDA WEDGE ARLON"],["OSHIMA 1K","XAC ANZAC TT450 TT451 TT452 TT453 WANDA WEDGE UMUKI KAIHO"],["OSHIMA 2C","XAC CLONE TT460 TT461 CIVIC TT462 TT463 TT464 EPSON CREAM"],["GODIN 2A","GODIN CHIPS COLOR COPSE COACH TT465 TT466 TT467 EDDIE TT468 ANDEN ARLON"],["GODIN 2K","GODIN CHIPS COLOR COPSE COACH TT465 TT466 TT467 EDDIE TT468 ANDEN UMUKI KAIHO"],["GODIN 1C","GODIN CHIPS COLOR COPSE COACH TT465 TT466 TT467 EDDIE CREAM"]].map(([n,r])=>({n,w:r.split(" ").map(k=>({n:k,lat:SP[k][0],lon:SP[k][1]}))}));
+const SALT={ANZAC:"13,000ft",WANDA:"13,000ft",WEDGE:"8,000ft",UMUKI:"6,000ft以上",CIVIC:"7,000ft",EPSON:"7,000ft",CHIPS:"13,000ft以下",COLOR:"11,000ft以下",COACH:"8,000ft",EDDIE:"8,000ft"};
+const COAST="2637,2540 2608,2433 2626,2364 2616,2337 2565,2283 2580,2161 2644,2013 2788,1809 2842,1743 2878,1721 2860,1687 2828,1714 2720,1682 2716,1699 2662,1689 2482,1565 2425,1491 2385,1381 2414,1302 2392,1197 2378,1177 2349,1180 2331,1158 2335,1142 2320,1130 2302,1133 2295,1147 2277,1131 2252,1135 2238,1113 2133,1123 2104,1098 2101,1076 1989,1020 1964,976 1960,941 1928,907 1842,900 1824,912 1824,936 1755,956 1752,976 1795,973 1827,990 1860,986 1870,1000 1856,1022 1834,1027 1849,1069 1834,1099 1838,1135 1820,1158 1824,1199 1867,1224 1867,1246 1849,1272 1849,1294 1780,1319 1802,1317 1824,1329 1824,1348 1845,1376 1892,1364 1906,1378 1899,1424 2007,1474 2072,1543 2090,1540 2101,1567 2086,1567 2079,1604 2007,1660 1950,1672 1921,1662 1939,1636 1896,1614 1849,1638 1838,1614 1824,1623 1820,1638 1806,1638 1788,1603 1773,1618 1777,1641 1766,1653 1759,1631 1798,1540 1788,1511 1716,1464 1665,1467 1644,1454 1687,1432 1687,1400 1651,1410 1636,1402 1658,1376 1647,1299 1658,1287 1665,1299 1676,1292 1694,1268 1734,1265 1744,1250 1726,1233 1734,1223 1726,1207 1690,1209 1665,1194 1669,1160 1687,1140 1615,1135 1615,1174 1600,1202 1626,1212 1604,1224 1561,1287 1550,1288 1543,1309 1485,1300 1467,1314 1413,1319 1284,1297 1183,1263 1147,1234 1143,1184 1158,1136 1122,1150 1089,1109 1075,1054 1107,1049 1086,998 1100,974 1132,966 1143,942 1140,871 1100,856 1053,778 999,733 1003,721 985,684 992,650 974,645 942,660 834,596 772,647 780,664 747,691 744,730 776,751 747,814 762,846 754,880 776,905 790,907 772,932 762,979 787,1027 855,1018 895,1020 909,1030 805,1121 697,1138 636,1116 585,1115 553,1096 528,1050 499,1032 495,1001 506,991 506,1012 531,1017 513,979 470,959|1417,780 1438,772 1456,738 1453,679 1420,677 1359,703 1352,719 1356,797 1417,780".split("|").map(l=>l.split(" ").map(p=>{const q=p.split(",");return{lon:138+q[0]/1000,lat:34+q[1]/1000}}));
+const inFan=(p,L)=>dist(FUJI,p)<=65&&adf(brg(FUJI,p),L)<=30;
+const legPt=(a,b,f)=>({lat:a.lat+(b.lat-a.lat)*f,lon:a.lon+(b.lon-a.lon)*f});
+function starHit(w,L){ // STARが風下60°幅（65NM以内）に入る区間
+  const o=[];let c=null;for(let i=1;i<w.length;i++)for(let k=0;k<=24;k++){const p=legPt(w[i-1],w[i],k/24);if(!inFan(p,L)){c=null;continue}const D=dist(FUJI,p);if(!c){c={a:i-1,p:k/24,x:D,y:D};o.push(c)}c.b=i;c.q=k/24;c.x=Math.min(c.x,D);c.y=Math.max(c.y,D)}
+  return o}
+function starList(E){
+  const G=[];for(const q of STAR){const h=starHit(q.w,E.lee),t=h.map(c=>{const n=i=>q.w[i].n,f=q.w.filter((p,i)=>(i>c.a||c.p===0&&i===c.a)&&(i<c.b||c.q===1&&i===c.b)),al=f.filter(p=>SALT[p.n]).map(p=>`${p.n} ${SALT[p.n]}`).join("、"),st=c.p?`${n(c.a+1)}の手前`:n(c.a),en=c.q<1?`${n(c.b)}の手前`:n(c.b);return`<b>${st}〜${en}</b>　富士山から${Math.round(c.x)}〜${Math.round(c.y)}NM${al?`。${al}`:""}`}).join("<br>"),g=G.find(z=>z.t===t&&z.n.slice(0,3)===q.n.slice(0,3));g?g.n+="／"+q.n.split(" ")[1]:G.push({n:q.n,t})}
+  $("fujiStar").innerHTML=G.map(g=>`<li><span class="tag ${g.t?"w"+E.lv:"w0"}">${g.t?"範囲内":"範囲外"}</span><div><b>${g.n}</b></div><div class="sub num">${g.t||"風下60°幅・65NM以内を通りません"}</div></li>`).join("");
+  $("fujiStarNote").textContent=`どのSTARも富士山から50NM以上離れているので、強いTURBが出やすい27NM以内には入りません。${E.lv?"範囲内の区間でも、揺れの強さまでは分かりません。":"いまの山頂風では注意の基準に達していないので、範囲は参考です。"}RWY34R/34LのRNAV STARだけを載せています。`}
+function fujiMap(E){ // 富士山の風下範囲とRJTTのSTAR
+  const[x,W,H]=ctxOf($("fuji")),big=W>=460,k=Math.min(W/104,H/112),ox=(W-104*k)/2+11*k,oy=(H-112*k)/2+67*k,xy=p=>{const q=nm(FUJI,p);return[ox+q[0]*k,oy-q[1]*k]},c=E.lv?css("--mtw"):css("--ink3"),L=E.lee;
+  const path=(w,f)=>{x.beginPath();w.forEach((p,i)=>{const q=xy(p);i?x.lineTo(...q):x.moveTo(...q)});if(f)x.stroke()};
+  x.fillStyle=css("--plot");x.fillRect(0,0,W,H);x.save();x.beginPath();x.rect(0,0,W,H);x.clip();x.lineJoin=x.lineCap="round";
+  x.strokeStyle=css("--line");x.lineWidth=1.5;COAST.forEach(w=>path(w,1));
   const a=rad(L-120),b=rad(L-60),f=(r,al)=>{x.globalAlpha=al;x.fillStyle=c;x.beginPath();x.moveTo(ox,oy);x.arc(ox,oy,r*k,a,b);x.closePath();x.fill();x.globalAlpha=1};f(65,.2);f(27,.42);
-  x.setLineDash([4,4]);x.strokeStyle=css("--ink3");x.lineWidth=1;x.beginPath();x.arc(ox,oy,27*k,0,7);x.stroke();x.setLineDash([]);
-  x.strokeStyle=css("--ink");x.lineWidth=2;x.beginPath();A.R.wps.forEach((p,i)=>{const q=xy(p);i?x.lineTo(...q):x.moveTo(...q)});x.stroke();
-  x.font=FONT;x.textBaseline="middle";x.textAlign="left";const lab=(s,px,py)=>{const w=x.measureText(s).width;halo(x,s,clamp(px,3,W-w-3),clamp(py,9,H-9),css("--ink"))};
-  for(const p of A.R.wps){const q=xy(p);if(q[0]<4||q[0]>W-4||q[1]<4||q[1]>H-4)continue;x.fillStyle=css("--ink");x.beginPath();x.arc(...q,3,0,7);x.fill();lab(p.n,q[0]+7,q[1]-9)}
-  for(const d of[-30,30]){const t=rad(L+d),r=(Math.min(46,(Math.abs(Math.sin(t))>.8?46:36)))*k;lab("R-"+mag(L+d),ox+Math.sin(t)*r-18,oy-Math.cos(t)*r)}
-  x.fillStyle=css("--ink");x.beginPath();x.moveTo(ox,oy-8);x.lineTo(ox-7,oy+5);x.lineTo(ox+7,oy+5);x.fill();const up=rad(L+180);lab("富士山",ox+Math.sin(up)*30-18,oy-Math.cos(up)*24);lab("27NM",ox-16,oy+27*k+10);x.restore()}
+  x.setLineDash([4,4]);x.strokeStyle=css("--ink3");x.lineWidth=1;x.beginPath();x.arc(ox,oy,27*k,0,7);x.stroke();x.beginPath();x.arc(ox,oy,65*k,a,b);x.stroke();
+  for(const d of[-30,30]){const t=rad(L+d);x.beginPath();x.moveTo(ox+Math.sin(t)*65*k,oy-Math.cos(t)*65*k);x.lineTo(ox+Math.sin(t)*200*k,oy-Math.cos(t)*200*k);x.stroke()}
+  x.strokeStyle=css("--ink3");x.lineWidth=1.5;x.setLineDash([2,4]);path(A.R.wps,1);
+  const tt={lat:35.5533,lon:139.7811};x.lineWidth=1;for(const n of["KAIHO","ARLON","CREAM"])path([{lat:SP[n][0],lon:SP[n][1]},tt],1);x.setLineDash([]);
+  x.strokeStyle=css("--ink");x.lineWidth=2;STAR.forEach(q=>path(q.w,1));
+  x.strokeStyle=E.lv?css("--mtw"):css("--ink2");x.lineWidth=5;STAR.forEach(q=>{for(let i=1;i<q.w.length;i++)for(let m=0;m<24;m++){const u=legPt(q.w[i-1],q.w[i],m/24),v=legPt(q.w[i-1],q.w[i],(m+1)/24);if(inFan(u,L)&&inFan(v,L))path([u,v],1)}});
+  const fs=big?12:11,F=(b)=>{x.font=(b?"bold ":"")+fs+"px -apple-system,sans-serif"},bx=[],ln=[];x.textBaseline="middle";
+  STAR.forEach(q=>{for(let i=1;i<q.w.length;i++)for(let m=0;m<=12;m++)ln.push(xy(legPt(q.w[i-1],q.w[i],m/12)))});
+  x.fillStyle=css("--ink");for(const n in SP){const q=xy({lat:SP[n][0],lon:SP[n][1]});x.beginPath();x.arc(...q,n.startsWith("TT")?1.8:2.8,0,7);x.fill()}
+  const hq=xy(tt);x.fillRect(hq[0]-3.5,hq[1]-3.5,7,7);bx.push([hq[0]-5,hq[1]-5,10,10],[ox-9,oy-9,18,16]);x.beginPath();x.moveTo(ox,oy-8);x.lineTo(ox-7,oy+5);x.lineTo(ox+7,oy+5);x.fill();
+  const put=(t,ps,cl,skip)=>{ // 候補のうち、ほかの文字や線に最も重ならない位置へ
+    const w=x.measureText(t).width,h=fs+3;let b=null;ps.forEach((p,i)=>{const X=clamp(p[0]-w*p[2],3,W-w-3),Y=clamp(p[1],8,H-8),r=[X-2,Y-h/2,w+4,h],o=bx.filter(z=>r[0]<z[0]+z[2]&&z[0]<r[0]+r[2]&&r[1]<z[1]+z[3]&&z[1]<r[1]+r[3]).length,c=o*60+ln.filter(z=>z[0]>r[0]&&z[0]<r[0]+r[2]&&z[1]>r[1]&&z[1]<r[1]+r[3]).length*4+i;if(!b||c<b.c)b={c,o,X,Y,r}});
+    if(skip&&b.o)return;bx.push(b.r);x.textAlign="left";halo(x,t,b.X,b.Y,cl||css("--ink"))};
+  const around=(q,d)=>{const R=[[7,0,0],[-7,0,1],[0,-11,.5],[0,12,.5],[6,-9,0],[-6,-9,1],[6,10,0],[-6,10,1],[0,-23,.5],[0,24,.5],[14,-17,0],[14,18,0],[-14,-17,1],[-14,18,1]];return[R[d],...R].map(r=>[q[0]+r[0],q[1]+r[1],r[2]])};
+  F(1);put("RJTT",around(hq,5));put("富士山",around([ox,oy],2));
+  F(0);for(const[n,d]of Object.entries({KAIHO:1,UMUKI:1,WEDGE:3,EDDIE:4,CIVIC:0,CREAM:0,ARLON:2,WANDA:3,EPSON:1,XAC:7,ANZAC:5,CLONE:3,COACH:1,COLOR:1,CHIPS:1,GODIN:1}))put(big&&SALT[n]?`${n} ${SALT[n]}`:n,around(xy({lat:SP[n][0],lon:SP[n][1]}),d).filter(r=>!/CREAM|EDDIE|CIVIC/.test(n)||!r[2]));
+  F(1);const al=(a,b,o)=>[.5,.35,.65,.2,.8].flatMap(f=>{const q=xy(legPt({lat:SP[a][0],lon:SP[a][1]},{lat:SP[b][0],lon:SP[b][1]},f));return o.map(r=>[q[0]+r[0],q[1]+r[1],r[2]])});
+  put("OSHIMA 1A/1K",[...al("TT451","TT453",[[0,14,.5],[8,14,0],[0,26,.5]]),...al("XAC","TT452",[[0,-12,.5]])]);put("OSHIMA 2C",al("XAC","CLONE",[[0,12,.5],[0,-12,.5]]));put("GODIN 2A/2K/1C",al("COLOR","COACH",[[8,0,0],[-8,0,1]]));
+  F(0);for(const d of[-30,30]){const t=rad(L+d);put("R-"+mag(L+d),[40,48,34,56,20].map(r=>[ox+Math.sin(t)*r*k,oy-Math.cos(t)*r*k,.5]),css("--ink2"),1)}
+  put("27NM",[75,-75,110,-110,150,180].map(g=>[ox+Math.sin(rad(L+g))*27*k,oy-Math.cos(rad(L+g))*27*k,.5]),css("--ink2"),1);put("65NM",[0,-10,10,-20,20,-28,28].map(g=>[ox+Math.sin(rad(L+g))*65*k,oy-Math.cos(rad(L+g))*65*k,.5]),css("--ink2"),1);x.restore()}
 /* 山頂気温: 気象庁アメダス50066。取得できなければ手入力 */
 async function getSummit(){
   try{const n=Date.now()+9*36e5;for(const b of[0,3]){const d=new Date(n-b*36e5),h=Math.floor(d.getUTCHours()/3)*3,u=`https://www.jma.go.jp/bosai/amedas/data/point/50066/${d.getUTCFullYear()}${p2(d.getUTCMonth()+1)}${p2(d.getUTCDate())}_${p2(h)}.json`;
